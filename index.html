@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>翻刻</title>
+  <meta name="theme-color" content="#101010">
+  <link rel="icon" href="48.png">
+  <link rel="apple-touch-icon" href="180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="timer.css">
+  <link rel="stylesheet" href="mobile.css">
+  <script src="app.mjs" type="module"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar chrome-ui">
+      <h1><img src="48.png" width="32" height="32" alt="">翻刻</h1>
+      <div class="window-actions">
+        <button type="button" class="quiet" id="history-open" disabled>专注记录</button>
+        <button type="button" class="quiet" id="settings">设置</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="context chrome-ui" id="context">
+        <div class="modes" role="group" aria-label="计时模式">
+          <button type="button" data-mode="pomodoro" aria-pressed="true" disabled>番茄钟</button>
+          <button type="button" data-mode="countdown" aria-pressed="false" disabled>倒计时</button>
+          <button type="button" data-mode="stopwatch" aria-pressed="false" disabled>正计时</button>
+        </div>
+        <div class="phase">
+          <span class="phase-dot" aria-hidden="true"></span>
+          <span id="phase" role="status">专注 · 第 1 / 4 轮</span>
+          <span class="rounds" id="rounds" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </div>
+      </div>
+
+      <div class="clock" id="clock" role="timer" aria-label="25 分 00 秒"></div>
+
+      <div class="controls chrome-ui" id="controls">
+        <button type="button" class="quiet reset" id="reset" disabled>重置</button>
+        <button type="button" class="primary" id="primary" disabled>开始专注</button>
+        <button type="button" class="quiet finish" id="finish" hidden>结束并记录</button>
+        <button type="button" class="quiet note-action" id="finished-note" hidden>写备注</button>
+        <button type="button" class="quiet fullscreen" id="fullscreen" aria-keyshortcuts="F"><span class="expand-icon" aria-hidden="true"></span><span id="fullscreen-label">沉浸</span></button>
+      </div>
+    </main>
+
+    <footer class="summarybar chrome-ui">
+      <div class="stats" aria-label="今日专注">
+        <span class="stats-title">今日专注</span>
+        <div class="stat"><strong id="count">0</strong><span>次</span></div>
+        <div class="stat"><strong id="total">0</strong><span id="total-unit">分钟</span></div>
+      </div>
+    </footer>
+    <p class="error" id="error" role="alert" hidden></p>
+  </div>
+
+  <dialog id="preferences" aria-labelledby="preferences-title">
+    <form id="preferences-form">
+      <h2 id="preferences-title">设置</h2>
+      <fieldset>
+        <legend>计时时长</legend>
+        <label class="duration"><span>番茄专注</span><input type="number" name="focus" min="1" max="1440" step="1" required><span>分钟</span></label>
+        <label class="duration"><span>短休息</span><input type="number" name="short" min="1" max="1440" step="1" required><span>分钟</span></label>
+        <label class="duration"><span>长休息</span><input type="number" name="long" min="1" max="1440" step="1" required><span>分钟</span></label>
+        <label class="duration"><span>自由倒计时</span><input type="number" name="countdown" min="1" max="1440" step="1" required><span>分钟</span></label>
+        <p class="field-note">时长更改从下一次开始计时起生效。</p>
+      </fieldset>
+      <fieldset>
+        <legend>结束提醒</legend>
+        <label class="switch"><span>提示音</span><input type="checkbox" name="sound"></label>
+        <p class="field-note">页面在前台时播放。切回页面会按实际时间更新计时。</p>
+      </fieldset>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="quiet" id="cancel">取消</button>
+        <button type="submit" class="primary" id="save">保存设置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="history" aria-labelledby="history-title">
+    <header class="history-header">
+      <h2 id="history-title">专注记录</h2>
+      <button type="button" class="quiet" id="history-close">关闭</button>
+    </header>
+    <div class="modes history-range" role="group" aria-label="统计范围">
+      <button type="button" data-range="today" aria-pressed="false">今天</button>
+      <button type="button" data-range="week" aria-pressed="true">近 7 天</button>
+      <button type="button" data-range="all" aria-pressed="false">全部</button>
+    </div>
+    <div class="history-totals">
+      <div><span>专注次数</span><strong id="history-count">0 次</strong></div>
+      <div><span>专注时长</span><strong id="history-time">0 秒</strong></div>
+    </div>
+    <ol class="week-chart" id="week-chart" aria-label="近 7 天每日专注时长"></ol>
+    <p id="history-empty" class="field-note" hidden>这段时间还没有完成的专注。</p>
+    <div id="history-days"></div>
+    <button id="history-more" type="button" class="quiet" hidden>显示更多</button>
+  </dialog>
+
+  <dialog id="note-dialog" aria-labelledby="note-title">
+    <form id="note-form">
+      <h2 id="note-title">专注备注</h2>
+      <p class="note-session" id="note-session"></p>
+      <label for="note-text">这次专注做了什么？</label>
+      <textarea id="note-text" rows="4" placeholder="写下任务、进度或想法" autofocus></textarea>
+      <p class="field-note" id="note-limit"></p>
+      <p class="form-error" id="note-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="quiet" id="note-cancel">取消</button>
+        <button type="submit" class="primary" id="note-save">保存备注</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

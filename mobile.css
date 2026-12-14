@@ -1,0 +1,67 @@
+:root { font-size: 16px; }
+body { overscroll-behavior-y: none; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: #ffb17e23; }
+.app {
+  min-height: 100svh;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.topbar { min-height: 53px; gap: 8px; padding-bottom: 9px; }
+.topbar h1 { flex: none; }
+.window-actions .quiet, .controls .quiet, .primary, .modes button { min-height: 44px; }
+.stage { padding-block: 24px; gap: clamp(22px, 4.7svh, 50px); }
+.context { gap: 14px; }
+.phase { font-size: .875rem; }
+.modes button { font-size: .9375rem; }
+.clock { --card-width: min(17.8vw, 25svh, 145px); }
+.clock.with-hours { --card-width: min(11.3vw, 23svh, 126px); }
+.clock .separator { width: clamp(11px, 3vw, 26px); }
+.controls { width: min(100%, 460px); }
+.primary { min-width: 118px; }
+.summarybar { min-height: 56px; }
+.stats { font-size: .875rem; }
+.help { display: none; }
+.history-header .quiet, .record-line .quiet, .dialog-actions .quiet { min-height: 44px; }
+textarea, .duration input { font-size: 1rem; }
+.note-session, .record-label time, .record-duration, .day-heading > span, .field-note { font-size: .875rem; }
+.history-day .record-note { font-size: .9375rem; }
+.duration, .switch { min-height: 44px; }
+.switch input { width: 19px; height: 19px; }
+
+.immersive-page { overflow: hidden; background: #000; }
+.app.immersive {
+  --clock-top: #181818;
+  --clock-bottom: #131313;
+  --clock-edge: #202020;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  min-height: 100dvh;
+  padding: 0;
+  grid-template: minmax(0, 1fr) / 1fr;
+  background: #000;
+}
+.app.immersive::backdrop { background: #000; }
+.immersive .topbar { position: absolute; inset: max(8px, env(safe-area-inset-top)) 16px auto; border: 0; z-index: 2; }
+.immersive .summarybar { display: none; }
+.immersive .stage { position: relative; place-content: center; gap: 0; padding: 0; }
+.immersive .context { position: absolute; top: clamp(63px, 15dvh, 160px); left: 0; right: 0; }
+.immersive .controls { position: absolute; top: min(81dvh, calc(50% + max(56px, 19dvh))); left: 50%; transform: translateX(-50%); padding-inline: 10px; }
+.immersive .clock { --card-width: min(19vw, 28dvh, 305px); }
+.immersive .clock.with-hours { --card-width: min(12vw, 26dvh, 235px); }
+.immersive .chrome-ui { transition: opacity .18s, visibility .18s; }
+.immersive.distraction-free .chrome-ui { opacity: 0; visibility: hidden; pointer-events: none; }
+
+@media (max-width: 360px) {
+  .topbar .quiet, .controls .quiet { padding-inline: 8px; }
+  .controls { gap: 5px; }
+  .controls .primary { min-width: 98px; }
+  .stats { gap: 11px; }
+  dialog { padding: 15px; }
+}
+@media (max-height: 490px) {
+  .stage { padding-block: 8px; gap: 14px; }
+  .context { gap: 7px; }
+  .immersive .context { top: max(56px, 14dvh); }
+  .immersive .modes { display: none; }
+  .immersive .controls { top: min(80dvh, calc(50% + 21dvh)); }
+}
